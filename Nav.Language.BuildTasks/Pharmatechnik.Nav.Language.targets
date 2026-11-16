@@ -106,8 +106,21 @@
 
     <ItemGroup>
       <_NavIncrInput  Include="@(GenerateNavCode)" Exclude="@(SkipNavCode)" />
+    </ItemGroup>
+
+    <!-- Neben-Inputs nur, wenn es überhaupt .nav-Quellen gibt. Ohne Quellen startet der Nav-Task
+         nav.exe nicht (SkipTaskExecution) ⇒ es entsteht nie ein Manifest. Mit Params-Datei/nav.exe
+         als Inputs gegen ein fehlendes Manifest liefe das Target dann in JEDEM Build. Dasselbe gilt
+         für die Discovered Inputs: Ohne Quellen kann nav.inputs.txt nur eine Altlast eines früheren
+         Laufs sein (z.B. alle .nav entfernt oder per SkipNavCode ausgeschlossen) — eine geänderte
+         oder gelöschte Abhängigkeit darin würde die Endlosschleife zurückbringen. Leere Inputs
+         lassen MSBuild das Target überspringen. -->
+    <ItemGroup Condition="'@(_NavIncrInput)' != ''">
       <_NavIncrInput  Include="$(NavParamsFile);$(_NavToolPath)" />
       <_NavIncrInput  Include="@(_NavDiscoveredInput)" />
+    </ItemGroup>
+
+    <ItemGroup>
       <!-- Nur das Manifest als Zeitstempel-/Existenz-Output (siehe Kommentar oben). -->
       <_NavIncrOutput Include="$(NavManifestFile)" />
     </ItemGroup>

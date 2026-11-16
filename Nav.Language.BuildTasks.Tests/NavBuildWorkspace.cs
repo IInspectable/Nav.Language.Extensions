@@ -80,6 +80,14 @@ sealed class NavBuildWorkspace: IDisposable {
         return dest;
     }
 
+    /// <summary>
+    /// Entfernt alle registrierten .nav-Dateien wieder als GenerateNavCode-Items (die Dateien selbst
+    /// bleiben liegen). Wirksam erst mit dem nächsten <see cref="WriteProject"/>.
+    /// </summary>
+    public void ClearNavItems() {
+        _navFiles.Clear();
+    }
+
     /// <summary>Schreibt (bzw. ueberschreibt) das Fixture-Projekt mit den aktuell registrierten .nav-Dateien.</summary>
     public void WriteProject() {
 

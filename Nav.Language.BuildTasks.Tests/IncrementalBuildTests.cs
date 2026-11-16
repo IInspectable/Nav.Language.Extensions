@@ -190,6 +190,44 @@ public class IncrementalBuildTests {
     }
 
     [Test]
+    public void Inkrementell_ohne_Nav_Dateien_wird_übersprungen() {
+
+        using var ws = NavBuildWorkspace.Create();
+        ws.WriteProject(); // keine GenerateNavCode-Items
+
+        // Ohne Quellen startet nav.exe nie ⇒ kein Manifest. Params-Datei/nav.exe dürfen dann nicht als
+        // Inputs zählen, sonst gilt das Target gegen das fehlende Manifest in jedem Build als veraltet.
+        for (var i = 0; i < 2; i++) {
+            Assert.That(ws.Build(Incremental()).Succeeded, Is.True);
+            Assert.That(ws.BodyRan, Is.False, $"Build {i + 1}: Body lief ohne .nav-Dateien.");
+        }
+    }
+
+    [Test]
+    public void Veraltetes_Deps_Manifest_ohne_Nav_Dateien_loest_keinen_Lauf_aus() {
+
+        using var ws = NavBuildWorkspace.Create();
+        ws.AddNavFile("RefTask.nav");
+        var dependency = ws.AddDependencyFile("RefDependency.nav");
+        ws.WriteProject();
+
+        Assert.That(ws.Build(Incremental()).Succeeded, Is.True);
+        Assert.That(ws.ReadDependencyManifest(), Is.Not.Empty, "Vorbedingung: Deps-Manifest wurde nicht geschrieben.");
+
+        // Alle .nav-Items entfernen: nav.inputs.txt bleibt als Altlast liegen. Eine geänderte Abhängigkeit
+        // darin darf ohne Quellen keinen Lauf auslösen — nav.exe schriebe kein neues Manifest, das Target
+        // liefe sonst in jedem Build erneut.
+        ws.ClearNavItems();
+        ws.WriteProject();
+        File.SetLastWriteTimeUtc(dependency, DateTime.UtcNow.AddMinutes(1));
+
+        for (var i = 0; i < 2; i++) {
+            Assert.That(ws.Build(Incremental()).Succeeded, Is.True);
+            Assert.That(ws.BodyRan, Is.False, $"Build {i + 1}: Body lief trotz fehlender .nav-Dateien (Deps-Altlast).");
+        }
+    }
+
+    [Test]
     public void Geaenderte_taskref_Abhaengigkeit_loest_Regen_aus() {
 
         using var ws = NavBuildWorkspace.Create();
