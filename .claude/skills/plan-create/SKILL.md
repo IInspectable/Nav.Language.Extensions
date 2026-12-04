@@ -152,8 +152,8 @@ Bericht, knapp:
    <Antworten>`. Sonst nach dem Commit `/plan-step doc/plans/<Thema>-Plan.md 1` in einer frischen
    Sitzung (`/clear`), oder `/plan-autorun doc/plans/<Thema>-Plan.md` in einem Worktree-Branch
    (`nav newbranch <name>`, nie auf `master`).
-6. **Commit-Vorschlag** als letzter Block, nach `CLAUDE.md`: Plan, `.slnx` und Backlog in einem
-   Commit, z.B. `docs(plans): <Thema>-Plan angelegt`. Nicht selbst committen.
+6. **Commit-Vorschlag** als letzter Block in der Form aus `plan-step` (Abschnitt 6): Plan, `.slnx`
+   und Backlog in einem Commit, z.B. `docs(plans): <Thema>-Plan angelegt`. Nicht selbst committen.
 
 ## Was nicht in den Plan gehört
 

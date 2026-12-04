@@ -153,7 +153,8 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
 - **Niemals selbst einchecken/committen.** Den eigentlichen Commit macht ausschließlich der Nutzer
   (nach Review + Check). Die gelieferte Commit-Message ist genau dafür da.
   **Ausnahme:** Ein vom Nutzer gestartetes `/plan-autorun` ist die Commit-Anordnung für die Dauer des
-  Laufs — ein Commit je Paket, `git add` nur mit einzeln genannten Pfaden, kein Push/amend; Grenzen im
+  Laufs — ein Commit je Paket, dazu nach ausdrücklichem Go des Nutzers ein Plan-Nachtrag-Commit vor
+  dem ersten Paket, `git add` nur mit einzeln genannten Pfaden, kein Push/amend; Grenzen im
   Skill, sie endet mit dem Abschlussbericht. `/plan-autorun` läuft **nie auf `master`**, sondern in
   einem Worktree-Branch, angelegt mit `nav newbranch <name>`.
 - **Projektwissen gehört ins Repo, nie ins Auto-Memory.** Stand, Entscheidungen samt Begründung,
@@ -167,11 +168,14 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
 
 Ein Vorhaben mit mehreren Paketen durchläuft `/plan-create` → (automatisch) `/plan-review` →
 `/plan-step` je Paket oder `/plan-autorun` → manuelle Abnahme (Korpus, VS, VS Code; gesammelt im
-Abschlussbericht bzw. Journal) → `/plan-close`. Ablage: `doc/plans/<Thema>-Plan.md` mit Journal
+Abschlussbericht bzw. Journal) → `/plan-close` (prüft den Abschluss samt `nav build`/`nav test` und
+ReSharper-Inspektion der geänderten Dateien, trägt die Commit-Hashes nach, überführt Restposten ins
+Backlog und archiviert). Ablage: `doc/plans/<Thema>-Plan.md` mit Journal
 `doc/plans/<Thema>-Journal.md`, fertig per `git mv` nach `doc/plans/archive/`; in `doc/nav-backlog.md`
 steht ein laufender Plan nur mit einer Zeile + Verweis. Sind vorab größere Weichen offen, ist `grill-me`
 die Vorstufe. Jeder Schritt endet mit einer Zeile **`Weiter:`** — der nächste Aufruf, fertig zum
-Einfügen, ggf. mit `/clear` — vor dem Commit-Vorschlag. Details stehen in den Skills.
+Einfügen, ggf. mit `/clear` — vor dem Commit-Vorschlag (ein Codeblock mit der fertigen
+Commit-Message, letzter Block). Details stehen in den Skills.
 
 ## Konventionen
 

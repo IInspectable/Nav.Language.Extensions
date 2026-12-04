@@ -104,7 +104,8 @@ Zulässig sind die Abnahmearten aus `plan-step` mit ihren Belegen. Untauglich si
   Verhalten in VS oder VS Code spricht. Das ist *VS* bzw. *VS Code* und muss so dastehen, samt dem,
   was zu öffnen, zu tippen und anzusehen ist. Lässt es sich nach außen verlegen (Engine-Test, Smoke
   gegen `nav.lsp`/`nav.mcp`), ist das der bessere Schnitt.
-- **Ohne Abnahmeart.** Jede Aussage trägt ihre Art; *Repo*-Aussagen nennen Befehl und Ergebnis.
+- **Ohne Abnahmeart.** Jede Aussage trägt ihre Art; Aussagen der Arten *Repo*, *Snapshot* und
+  *Smoke* nennen Befehl und erwartetes Ergebnis.
 
 Hängt ein Paket am **Ergebnis** einer Prüfung der Arten Korpus, VS oder VS Code, muss das als Bindung
 im Plan stehen.
@@ -261,8 +262,9 @@ verständlich: die übrigen offenen Punkte mit demselben Blick noch einmal lesen
 Am Ende genau eins:
 
 - **Baubar und autorun-fähig:** keine offene Frage oder Weiche, jedes Paket besteht die
-  Eingangsprüfung aus `plan-step` (Abschnitt 2), jedes hat *Repo*-Kriterien, und kein Paket hängt am
-  Ergebnis einer Prüfung der Arten Korpus, VS oder VS Code.
+  Eingangsprüfung aus `plan-step` (Abschnitt 2), jedes hat mindestens ein Kriterium der Arten *Repo*,
+  *Snapshot* oder *Smoke* mit Befehl und erwartetem Ergebnis (Maßstab wie `plan-autorun`, Phase 0),
+  und kein Paket hängt am Ergebnis einer Prüfung der Arten Korpus, VS oder VS Code.
 - **Baubar mit `plan-step`:** keine offene Frage, aber Pakete hängen an Prüfungen beim Nutzer; nennen,
   welche, und ab wo ein Autorun-Bereich möglich wäre (`/plan-autorun <Plan> 1–3`).
 - **Nicht baubar:** die offenen Fragen und Weichen, nummeriert.
@@ -280,8 +282,8 @@ Am Ende genau eins:
 6. **Weiter:** sind Punkte offen, `/plan-review <Plan> <Antworten>` mit Kennungen, in dieser Sitzung.
    Sonst nach dem Commit `/plan-step <Plan> 1` in einer frischen Sitzung (`/clear`), oder
    `/plan-autorun <Plan>` in einem Worktree-Branch (`nav newbranch <name>`, nie auf `master`).
-7. **Commit-Vorschlag** nach `CLAUDE.md` als letzter Block, falls der Plan geändert wurde, auch wenn
-   noch Punkte offen sind. Nicht selbst committen.
+7. **Commit-Vorschlag** als letzter Block in der Form aus `plan-step` (Abschnitt 6), falls der Plan
+   geändert wurde, auch wenn noch Punkte offen sind. Nicht selbst committen.
 
 ### Bericht im Modus nur Prüfung
 

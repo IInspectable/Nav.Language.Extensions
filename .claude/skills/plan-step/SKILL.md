@@ -211,6 +211,11 @@ Je Paket ein Abschnitt, immer dieselben fünf Felder, kurz:
 
 Das Journal ist der Fortschrittsanker; im Plan werden keine Häkchen gepflegt.
 
+Der eigene Kopf steht auf „Commit folgt“, denn den Hash gibt es erst nach dem Commit. Trägt der Kopf
+des **vorigen** Pakets noch „Commit folgt“ und ist dessen Commit da (`git log`), setzt dieses Paket
+dort den Kurz-Hash; der Nachtrag geht mit seinem Commit mit. Was danach offen bleibt — immer das
+letzte Paket —, trägt `plan-close` nach.
+
 ### 6. Bericht und Commit-Vorschlag
 
 Geänderte Dateien, die Kriterien-Tabelle, *Entschieden*, *Funde*.
@@ -218,10 +223,13 @@ Geänderte Dateien, die Kriterien-Tabelle, *Entschieden*, *Funde*.
 Davor die Zeile **Weiter:** nach Review und Commit `/plan-step <Plan> <nächstes Paket>` in einer
 frischen Sitzung (`/clear`); nach dem letzten Paket `/plan-close <Plan>`.
 
-Der Commit-Vorschlag ist der **letzte Block** der Antwort: deutsch, im Stil des `git log`
-(`<typ>(<Bereich>): …`, z.B. `fix(BuildTasks): …`, `docs: …`). Journal, Nachlese-Zeilen und
-Backlog-Einträge gehören in denselben Commit wie die Arbeit. Nie selbst committen, außer im Lauf
-von `plan-autorun`.
+Der Commit-Vorschlag ist der **letzte Block** der Antwort: die fertige Commit-Message nach
+`CLAUDE.md` als ein Codeblock (```` ```text ````), darin nur Betreff, Leerzeile und Rumpf — keine
+Markerzeilen, kein Kommentar. Deutsch, im Stil des `git log` (`<typ>(<Bereich>): …`, z.B.
+`fix(BuildTasks): …`, `docs: …`). Diese Form gilt für alle Plan-Skills, auch für den Bericht eines
+Bau-Agenten an `plan-autorun`. Journal, Nachlese-Zeilen und Backlog-Einträge gehören in denselben
+Commit wie die Arbeit. Nie selbst committen; im Lauf von `plan-autorun` committet die Hauptsession,
+nicht der Bau-Agent.
 
 ## Was dieser Skill nicht tut
 

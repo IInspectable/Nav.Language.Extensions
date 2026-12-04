@@ -1,6 +1,6 @@
 ---
 name: plan-autorun
-description: Einen geprüften Plan unter `doc/plans/` unbeaufsichtigt abarbeiten — je Paket ein Bau-Subagent nach `plan-step`, ein adversarialer Prüf-Subagent gegen Umfang und Fertig-Kriterien, danach ein Commit je Paket durch die Hauptsession; zum Schluss einmal `nav build` und `nav test` über die ganze Solution. Vorher prüft ein Subagent, ob der Plan fragenfrei ist, und der Lauf beginnt sonst nicht. Abnahmen der Arten Korpus, VS und VS Code sammelt der Lauf für den Nutzer. Der Aufruf ist die auf diesen Lauf begrenzte Commit-Anordnung nach `CLAUDE.md`; läuft nie auf `master`, pusht nie.
+description: Einen geprüften Plan unter `doc/plans/` unbeaufsichtigt abarbeiten — je Paket ein Bau-Subagent nach `plan-step`, ein adversarialer Prüf-Subagent gegen Umfang und Fertig-Kriterien, danach ein Commit je Paket durch die Hauptsession; zum Schluss ein Gate über die ganze Solution (`nav build`, `nav test`, die net10-Testläufe). Vorher prüft ein Subagent, ob der Plan fragenfrei ist, und der Lauf beginnt sonst nicht. Abnahmen der Arten Korpus, VS und VS Code sammelt der Lauf für den Nutzer. Der Aufruf ist die auf diesen Lauf begrenzte Commit-Anordnung nach `CLAUDE.md`; läuft nie auf `master`, pusht nie.
 disable-model-invocation: true
 ---
 
@@ -144,7 +144,7 @@ Ein Subagent (`general-purpose`) mit dem Auftrag:
   Geplante hinaus, ist das eine Weiche — anhalten.
 - Journal fortschreiben; ist es neu, sofort in `Nav.Language.Extensions.slnx`, Ordner
   `/doc/plans/`. Den Kopf des vorigen Pakets von „Commit folgt“ auf dessen Kurz-Hash setzen
-  (`git log`).
+  (`plan-step`, Abschnitt 5); den des letzten Pakets im Lauf trägt `plan-close` nach.
 - Entscheidungsregeln aus `plan-step` anwenden; jede Entscheidung mit Regel und Fundstelle unter
   *Entschieden*. Prosa nach `doc/Glossar.md`, auch wenn der Plan anders spricht.
 - Funde nach `plan-step`, *Funde unterwegs*, **sofort** einsortieren: Nachlese-Zeile im Plan,
@@ -153,8 +153,8 @@ Ein Subagent (`general-purpose`) mit dem Auftrag:
   Umfangs, die keine Folgeänderung nach R5 ist, oder einem Beleg, der nach zwei Reparaturversuchen
   rot ist. Das steht dann als Erstes im Bericht.
 - Im Bericht: geänderte Dateien, Folgeänderungen nach R5, Kriterien-Tabelle, *Entschieden*, *Funde*
-  mit Ziel, Commit-Text (deutsch, Stil des `git log`) zwischen den Markern
-  `--- COMMIT ---` und `--- ENDE ---`.
+  mit Ziel; als letzter Block der Commit-Vorschlag in der Form aus `plan-step` (Abschnitt 6): ein
+  Codeblock mit der fertigen Commit-Message.
 
 ### 2. Prüfen
 
@@ -201,9 +201,10 @@ unbelegt ist. Offene Abnahmen der Arten Korpus, VS und VS Code blockieren nicht.
 1. `git status --porcelain`: Jede Datei gehört zum Umfang des Pakets, zu seinen Folgeänderungen
    nach R5, zum Journal, zu einer Nachlese-Zeile im Plan, zu einem Backlog-Eintrag eines Funds oder
    zum `.slnx`-Eintrag eines neuen Dokuments. Sonst Abbruch.
-2. Commit-Text des Bau-Agenten (nach Korrekturen der Prüfung) als UTF-8 ohne BOM in eine Datei im
-   Scratchpad schreiben: Conventional-Commit-Stil des Repos (`<typ>(<Bereich>): …`), deutsch, echte
-   Umlaute; ein Verweis auf das Paket ist im Betreff nicht nötig.
+2. Den Inhalt des Commit-Codeblocks des Bau-Agenten (nach Korrekturen der Prüfung) als UTF-8 ohne
+   BOM in eine Datei im Scratchpad schreiben: Conventional-Commit-Stil des Repos
+   (`<typ>(<Bereich>): …`), deutsch, echte Umlaute; ein Verweis auf das Paket ist im Betreff nicht
+   nötig.
 3. `git add <Pfad>` je Datei einzeln genannt, dann `git commit -F <Datei>`; keine Here-Strings im
    Commit-Befehl, keine Kette mit `;`.
 4. `git show --stat HEAD` prüfen: genau die erwarteten Dateien, `git status --porcelain` leer.
@@ -215,7 +216,11 @@ Je Paket liefen nur Teilmengen der Tests. Nach dem letzten Paket des Bereichs, v
 Abschlussbericht, einmal in PowerShell (nach `. .\Tools\Commands\Import-NavCommands.ps1`):
 
 - `nav build` — die ganze Solution mit MSBuild.exe;
-- `nav test` — beide TFMs über alle Testprojekte.
+- `nav test` — net472 (`Nav.Language.Tests`, `Nav.Language.CodeAnalysis.Tests`,
+  `Nav.Language.Extension.Tests`) und `Nav.Language.Mcp.Tests`;
+- `dotnet test Nav.Language.Tests\Nav.Language.Tests.csproj -f net10.0` und
+  `dotnet test Nav.Language.BuildTasks.Tests\Nav.Language.BuildTasks.Tests.csproj` — beide deckt
+  `nav test` nicht ab.
 
 Grün → Abschlussbericht. Rot → nichts reparieren und nichts mehr committen; der Bericht wird zum
 Abbruch-Bericht, mit dem roten Projekt bzw. Test und dem Paket, das ihn vermutlich verursacht hat.
@@ -247,7 +252,7 @@ Nach dem Schluss-Gate oder beim Abbruch, auf Deutsch:
 3. **Offene Abnahmen** als abhakbare Liste, getrennt nach **Korpus**, **VS** und **VS Code**, je
    Punkt mit Paket und dem, was genau zu tun und anzusehen ist (Datei öffnen, tippen, erwartetes
    Ergebnis; bei Korpus der `nav parity`-Aufruf). Jeder Punkt aus sich heraus verständlich.
-4. **Schluss-Gate:** `nav build` und `nav test` mit Ergebnis.
+4. **Schluss-Gate:** jeder Lauf mit Ergebnis.
 5. **Abweichungen vom Plan** und, falls abgebrochen, wo.
 6. **Funde:** was die Nachlese erledigt hat, was ins Backlog ging (mit Abschnitt), was verworfen
    wurde; ein Fund mit „Ziel offen“ ist ein Mangel und steht hier.
