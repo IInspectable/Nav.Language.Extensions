@@ -93,6 +93,9 @@
     <File Path="doc/nav-versioning-status.md" />
     <File Path="doc/nav-vs-lsp-migration.md" />
   </Folder>
+  <Folder Name="/doc/plans/">
+    <File Path="doc/plans/Nav-Mcp-Task-Profil-Plan.md" />
+  </Folder>
   <!-- Abgeschlossene Kampagnen-/Handoff-Docs: fertig und aus dem aktiven /doc/ herausgenommen,
        aber im Repo (und in der git-Historie) erhalten. -->
   <Folder Name="/doc/archive/">

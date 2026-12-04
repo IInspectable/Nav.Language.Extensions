@@ -19,6 +19,8 @@
   Umsetzungsplan §9, Fallen §10) liegt bisher nur auf Branch `feature/nav-lsp` (`80d94dec`), nicht auf `master`.
 - **MCP-Ausbau aus Agentensicht** (priorisierte Lücken des MCP-Servers) —
   [nav-mcp-agent-gap-analysis.md](nav-mcp-agent-gap-analysis.md)
+- **nav-MCP Task-Profil** (`nav_task_profile`: Fenster, Logic-Schlüssel für den Roslyn-MCP, Aufrufer,
+  Transitionen; Wünsche der Spezifikation) — [Nav-Mcp-Task-Profil-Plan.md](plans/Nav-Mcp-Task-Profil-Plan.md)
 - **CodeAnalysis-Navigation: Test-Lücken & Konsistenz** (Review-Backlog der Roslyn-Brücke) —
   [nav-codeanalysis-navigation-review.md](nav-codeanalysis-navigation-review.md)
 
@@ -94,6 +96,16 @@ Herkunft: `doc/nav-pragmas-versioning-status.md`.
   `Nav.Language.CodeAnalysis.Tests` (Choice-Tests) abgedeckt; offen ist der Durchstich in der IDE. Werkzeug:
   `Demos/NavV2NavigationDemo` (Checkliste in deren `README.md`, Abschnitt C „Choice", noch nicht abgehakt).
   Herkunft: `doc/archive/nav-codegen-v2-choice-navigation-status.md` („Feature komplett").
+- [ ] **V1-OneShot-Stub passt bei `[abstractmethod]`-Task-Knoten nicht zur Basisklasse** — für einen
+  Exit mit `[abstractmethod]` schreibt der Benutzer-Stub `protected override INavCommand After{Node}(…)`
+  (`Nav.Language/CodeGen/V1/Emitters/WfsOneShotEmitter.cs:127`–`:128`; Snapshot
+  `Nav.Language.Tests/Regression/Tests/WFL/TestWFS.expected.cs:41`), die Basisklasse deklariert aber nur
+  `protected abstract INavCommand After{Node}Logic(…)` und referenziert `After{Node}` lediglich als Delegat
+  (`…/WFL/generated/TestWFSBase.generated.expected.cs:166`, `:282`). Nach Lesart der Emitter kompiliert der
+  frisch erzeugte Stub nicht (kein überschreibbares `After{Node}`, `After{Node}Logic` nicht implementiert);
+  nicht per Compiler geprüft. Offen: Soll-Signatur für `[abstractmethod]` in V1 klären, Stub angleichen.
+  Backlog-Test: Der Generator erzeugt falschen Code. Herkunft: Review zu
+  `doc/plans/Nav-Mcp-Task-Profil-Plan.md` (Festlegung F4).
 
 ## 5. Tests / Infrastruktur
 
