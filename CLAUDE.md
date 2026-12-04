@@ -15,6 +15,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   oder bearbeitet werden — `.cs`, `.md`, sowie Projekt-/Build-Dateien (`.csproj`, `.props`, `.targets`
   und sonstige MSBuild-Files, `.slnx`/`.sln` etc.). Neue Dateien immer als UTF-8 mit BOM anlegen;
   bestehende Dateien beim Bearbeiten in dieser Kodierung belassen.
+  **Ausnahme:** Markdown mit YAML-Frontmatter (`SKILL.md` unter `.claude/`) ist UTF-8 **ohne** BOM —
+  der Frontmatter-Parser erkennt den öffnenden `---` hinter einem BOM nicht mehr. Der BOM-Hook
+  (`.claude/hooks/Ensure-Utf8Bom.ps1`) lässt solche Dateien deshalb aus.
 - **Windows-1252-Altlasten nie bloß mit BOM „reparieren".** Manche Quelldateien sind trotz der
   UTF-8-mit-BOM-Regel noch Windows-1252-kodiert. Beim Edit/Write-Round-Trip liest das Tooling sie als
   UTF-8 → die Umlaut-Bytes (`0xF6`=ö, `0xE4`=ä, `0xFC`=ü, `0xDF`=ß) werden **verlustbehaftet zu `U+FFFD`
@@ -149,12 +152,26 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
   **Commit-Message** liefern — als Text/Kommentar, nicht als Aktion.
 - **Niemals selbst einchecken/committen.** Den eigentlichen Commit macht ausschließlich der Nutzer
   (nach Review + Check). Die gelieferte Commit-Message ist genau dafür da.
+  **Ausnahme:** Ein vom Nutzer gestartetes `/plan-autorun` ist die Commit-Anordnung für die Dauer des
+  Laufs — ein Commit je Paket, `git add` nur mit einzeln genannten Pfaden, kein Push/amend; Grenzen im
+  Skill, sie endet mit dem Abschlussbericht. `/plan-autorun` läuft **nie auf `master`**, sondern in
+  einem Worktree-Branch, angelegt mit `nav newbranch <name>`.
 - **Projektwissen gehört ins Repo, nie ins Auto-Memory.** Stand, Entscheidungen samt Begründung,
   Fallen und offene Punkte werden im Repo festgehalten: Stand/Plan in Arbeitsdokumenten unter `doc/`
   (Pläne unter `doc/plans/`), offene Punkte in `doc/nav-backlog.md`, dauerhafte Fallen/Konventionen im
   passenden Referenzdokument oder hier in CLAUDE.md — versioniert, in jedem Worktree und jeder Session
   gültig und ohne jede Session voll zu laden. Das Memory hält nur Persönliches/Arbeitsvorlieben des
   Nutzers, die nicht ins Repo gehören.
+
+### Arbeitsdokumente (Pläne)
+
+Ein Vorhaben mit mehreren Paketen durchläuft `/plan-create` → (automatisch) `/plan-review` →
+`/plan-step` je Paket oder `/plan-autorun` → manuelle Abnahme (Korpus, VS, VS Code; gesammelt im
+Abschlussbericht bzw. Journal) → `/plan-close`. Ablage: `doc/plans/<Thema>-Plan.md` mit Journal
+`doc/plans/<Thema>-Journal.md`, fertig per `git mv` nach `doc/plans/archive/`; in `doc/nav-backlog.md`
+steht ein laufender Plan nur mit einer Zeile + Verweis. Sind vorab größere Weichen offen, ist `grill-me`
+die Vorstufe. Jeder Schritt endet mit einer Zeile **`Weiter:`** — der nächste Aufruf, fertig zum
+Einfügen, ggf. mit `/clear` — vor dem Commit-Vorschlag. Details stehen in den Skills.
 
 ## Konventionen
 
