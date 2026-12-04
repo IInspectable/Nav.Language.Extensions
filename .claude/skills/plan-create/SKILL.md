@@ -146,13 +146,14 @@ Bericht, knapp:
 1. **Plan:** Pfad, Pakete in je einer Zeile, offene Weichen.
 2. **Review eingearbeitet:** je Befund ein Satz mit Beleg; gegenstandslose mit Grund.
 3. **Fragen** nach `plan-review` (*Fragen stellen*), nummeriert; dazu die Archiv-Frage eines
-   überführten Konzept-Dokuments.
+   überführten Konzept-Dokuments. Ab etwa acht Fragen anbieten, sie mit
+   `/plan-checklist doc/plans/<Thema>-Plan.md fragen` als abhakbare Liste aufzubereiten.
 4. **Urteil** nach `plan-review`: baubar und autorun-fähig, baubar mit `plan-step`, oder nicht baubar.
 5. **Weiter:** sind Fragen offen, die Antworten mit Kennungen: `/plan-review doc/plans/<Thema>-Plan.md
    <Antworten>`. Sonst nach dem Commit `/plan-step doc/plans/<Thema>-Plan.md 1` in einer frischen
    Sitzung (`/clear`), oder `/plan-autorun doc/plans/<Thema>-Plan.md` in einem Worktree-Branch
    (`nav newbranch <name>`, nie auf `master`).
-6. **Commit-Vorschlag** als letzter Block in der Form aus `plan-step` (Abschnitt 6): Plan, `.slnx`
+6. **Commit-Vorschlag** als letzter Block nach `CLAUDE.md` → Commit-Messages: Plan, `.slnx`
    und Backlog in einem Commit, z.B. `docs(plans): <Thema>-Plan angelegt`. Nicht selbst committen.
 
 ## Was nicht in den Plan gehört

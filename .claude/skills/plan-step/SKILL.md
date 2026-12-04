@@ -131,7 +131,8 @@ dagegen gelöscht, nicht durchgestrichen.
 - **Dran:** das nächste Paket, dessen Bindungen erfüllt sind.
 - **Blockiert:** Pakete mit fehlender Vorbedingung, mit dem fehlenden Paket.
 - **Offen beim Nutzer:** Kriterien der Arten Korpus, VS und VS Code aus fertigen Paketen. Diese
-  Liste ist wichtiger als die der erledigten Pakete.
+  Liste ist wichtiger als die der erledigten Pakete. Sind es mehr als eine Handvoll, anbieten, sie
+  mit `/plan-checklist <Plan> abnahmen` als abhakbare Liste aufzubereiten.
 - **Nachlese:** Zahl der Zeilen in N, und Funde im Journal mit „Ziel offen“.
 
 Nichts bauen, nichts ändern. Am Ende **Weiter:** `/plan-step <Plan> <Paket>`; ist alles gebaut,
@@ -223,10 +224,8 @@ Geänderte Dateien, die Kriterien-Tabelle, *Entschieden*, *Funde*.
 Davor die Zeile **Weiter:** nach Review und Commit `/plan-step <Plan> <nächstes Paket>` in einer
 frischen Sitzung (`/clear`); nach dem letzten Paket `/plan-close <Plan>`.
 
-Der Commit-Vorschlag ist der **letzte Block** der Antwort: die fertige Commit-Message nach
-`CLAUDE.md` als ein Codeblock (```` ```text ````), darin nur Betreff, Leerzeile und Rumpf — keine
-Markerzeilen, kein Kommentar. Deutsch, im Stil des `git log` (`<typ>(<Bereich>): …`, z.B.
-`fix(BuildTasks): …`, `docs: …`). Diese Form gilt für alle Plan-Skills, auch für den Bericht eines
+Der Commit-Vorschlag ist der **letzte Block** der Antwort, nach `CLAUDE.md` → Commit-Messages
+(Form, Inhalt und Marker stehen dort). Das gilt für alle Plan-Skills, auch für den Bericht eines
 Bau-Agenten an `plan-autorun`. Journal, Nachlese-Zeilen und Backlog-Einträge gehören in denselben
 Commit wie die Arbeit. Nie selbst committen; im Lauf von `plan-autorun` committet die Hauptsession,
 nicht der Bau-Agent.

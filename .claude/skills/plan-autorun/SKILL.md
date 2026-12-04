@@ -153,8 +153,8 @@ Ein Subagent (`general-purpose`) mit dem Auftrag:
   Umfangs, die keine Folgeänderung nach R5 ist, oder einem Beleg, der nach zwei Reparaturversuchen
   rot ist. Das steht dann als Erstes im Bericht.
 - Im Bericht: geänderte Dateien, Folgeänderungen nach R5, Kriterien-Tabelle, *Entschieden*, *Funde*
-  mit Ziel; als letzter Block der Commit-Vorschlag in der Form aus `plan-step` (Abschnitt 6): ein
-  Codeblock mit der fertigen Commit-Message.
+  mit Ziel; als letzter Block der Commit-Vorschlag nach `CLAUDE.md` → Commit-Messages (zwischen
+  den Markerzeilen).
 
 ### 2. Prüfen
 
@@ -201,10 +201,9 @@ unbelegt ist. Offene Abnahmen der Arten Korpus, VS und VS Code blockieren nicht.
 1. `git status --porcelain`: Jede Datei gehört zum Umfang des Pakets, zu seinen Folgeänderungen
    nach R5, zum Journal, zu einer Nachlese-Zeile im Plan, zu einem Backlog-Eintrag eines Funds oder
    zum `.slnx`-Eintrag eines neuen Dokuments. Sonst Abbruch.
-2. Den Inhalt des Commit-Codeblocks des Bau-Agenten (nach Korrekturen der Prüfung) als UTF-8 ohne
-   BOM in eine Datei im Scratchpad schreiben: Conventional-Commit-Stil des Repos
-   (`<typ>(<Bereich>): …`), deutsch, echte Umlaute; ein Verweis auf das Paket ist im Betreff nicht
-   nötig.
+2. Den Text zwischen den Markerzeilen des Bau-Agenten-Vorschlags (nach Korrekturen der Prüfung),
+   ohne die Markerzeilen selbst, als UTF-8 ohne BOM in eine Datei im Scratchpad schreiben; Form nach
+   `CLAUDE.md` → Commit-Messages.
 3. `git add <Pfad>` je Datei einzeln genannt, dann `git commit -F <Datei>`; keine Here-Strings im
    Commit-Befehl, keine Kette mit `;`.
 4. `git show --stat HEAD` prüfen: genau die erwarteten Dateien, `git status --porcelain` leer.
@@ -251,7 +250,9 @@ Nach dem Schluss-Gate oder beim Abbruch, auf Deutsch:
    Einträge, die der Nutzer gegenlesen sollte.
 3. **Offene Abnahmen** als abhakbare Liste, getrennt nach **Korpus**, **VS** und **VS Code**, je
    Punkt mit Paket und dem, was genau zu tun und anzusehen ist (Datei öffnen, tippen, erwartetes
-   Ergebnis; bei Korpus der `nav parity`-Aufruf). Jeder Punkt aus sich heraus verständlich.
+   Ergebnis; bei Korpus der `nav parity`-Aufruf). Jeder Punkt aus sich heraus verständlich. Sind
+   es mehr als eine Handvoll, anbieten, sie mit `/plan-checklist <Plan> abnahmen` als abhakbare
+   Liste aufzubereiten.
 4. **Schluss-Gate:** jeder Lauf mit Ergebnis.
 5. **Abweichungen vom Plan** und, falls abgebrochen, wo.
 6. **Funde:** was die Nachlese erledigt hat, was ins Backlog ging (mit Abschnitt), was verworfen

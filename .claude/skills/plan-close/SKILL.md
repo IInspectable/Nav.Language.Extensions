@@ -25,8 +25,8 @@ erst, wenn
 
 - jedes Paket des Plans im Journal einen Abschnitt hat oder im Plan ausdrücklich gestrichen ist;
 - jedes Kriterium, das das Journal als **nicht belegt** führt (Arten Korpus, VS, VS Code nach
-  `plan-step`), inzwischen abgenommen ist: durchgestrichen mit Beleg im Journal, oder per Aussage des
-  Nutzers in diesem Gespräch;
+  `plan-step`), inzwischen abgenommen ist: durchgestrichen mit Beleg im Journal (auch durch
+  `/plan-checklist <Plan> auswerten`), oder per Aussage des Nutzers in diesem Gespräch;
 - das Paket **N — Nachlese** gebaut ist und keine offene Zeile mehr trägt;
 - kein Fund im Journal „Ziel offen“ hat (`plan-step`, *Funde unterwegs*);
 - `git status` für Plan und Journal sauber ist — sonst gehört der offene Stand zuerst in einen
@@ -180,7 +180,7 @@ Knapp, deutsch, in dieser Reihenfolge:
 5. **Vorschläge** aus Schritt 6, falls welche.
 6. **Weiter:** haben Restposten das Backlog bekommen, der Abschnitt; steht ein Folgevorhaben an,
    `/plan-create <Thema>`; sonst „Vorhaben abgeschlossen, nichts offen“.
-7. **Commit-Vorschlag** als letzter Block, in der Form aus `plan-step` (Abschnitt 6), Betreff z.B.
+7. **Commit-Vorschlag** als letzter Block, nach `CLAUDE.md` → Commit-Messages, Betreff z.B.
    `docs(plans): <Vorhaben> abgeschlossen und archiviert`. Nie selbst committen — die Freigabe eines
    `plan-autorun`-Laufs ist mit dessen Abschlussbericht erloschen.
 

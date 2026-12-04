@@ -257,6 +257,9 @@ Jeder offene Punkt ist **aus sich heraus verständlich**; der Nutzer soll nicht 
 Einfache Sätze. Fragt der Nutzer nach, was gemeint war, war der Punkt nicht aus sich heraus
 verständlich: die übrigen offenen Punkte mit demselben Blick noch einmal lesen.
 
+Ab etwa acht offenen Fragen anbieten, sie mit `/plan-checklist <Plan> fragen` als abhakbare Liste in
+einem Artifact aufzubereiten; anbieten, nicht ungefragt tun.
+
 ## 5. Urteil
 
 Am Ende genau eins:
@@ -282,7 +285,7 @@ Am Ende genau eins:
 6. **Weiter:** sind Punkte offen, `/plan-review <Plan> <Antworten>` mit Kennungen, in dieser Sitzung.
    Sonst nach dem Commit `/plan-step <Plan> 1` in einer frischen Sitzung (`/clear`), oder
    `/plan-autorun <Plan>` in einem Worktree-Branch (`nav newbranch <name>`, nie auf `master`).
-7. **Commit-Vorschlag** als letzter Block in der Form aus `plan-step` (Abschnitt 6), falls der Plan
+7. **Commit-Vorschlag** als letzter Block nach `CLAUDE.md` → Commit-Messages, falls der Plan
    geändert wurde, auch wenn noch Punkte offen sind. Nicht selbst committen.
 
 ### Bericht im Modus nur Prüfung
