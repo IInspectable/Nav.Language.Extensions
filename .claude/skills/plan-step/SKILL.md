@@ -131,7 +131,8 @@ dagegen gelöscht, nicht durchgestrichen.
 - **Dran:** das nächste Paket, dessen Bindungen erfüllt sind.
 - **Blockiert:** Pakete mit fehlender Vorbedingung, mit dem fehlenden Paket.
 - **Offen beim Nutzer:** Kriterien der Arten Korpus, VS und VS Code aus fertigen Paketen. Diese
-  Liste ist wichtiger als die der erledigten Pakete.
+  Liste ist wichtiger als die der erledigten Pakete. Sind es mehr als eine Handvoll, anbieten, sie
+  mit `/plan-checklist <Plan> abnahmen` als abhakbare Liste aufzubereiten.
 - **Nachlese:** Zahl der Zeilen in N, und Funde im Journal mit „Ziel offen“.
 
 Nichts bauen, nichts ändern. Am Ende **Weiter:** `/plan-step <Plan> <Paket>`; ist alles gebaut,

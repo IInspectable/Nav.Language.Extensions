@@ -146,7 +146,8 @@ Bericht, knapp:
 1. **Plan:** Pfad, Pakete in je einer Zeile, offene Weichen.
 2. **Review eingearbeitet:** je Befund ein Satz mit Beleg; gegenstandslose mit Grund.
 3. **Fragen** nach `plan-review` (*Fragen stellen*), nummeriert; dazu die Archiv-Frage eines
-   überführten Konzept-Dokuments.
+   überführten Konzept-Dokuments. Ab etwa acht Fragen anbieten, sie mit
+   `/plan-checklist doc/plans/<Thema>-Plan.md fragen` als abhakbare Liste aufzubereiten.
 4. **Urteil** nach `plan-review`: baubar und autorun-fähig, baubar mit `plan-step`, oder nicht baubar.
 5. **Weiter:** sind Fragen offen, die Antworten mit Kennungen: `/plan-review doc/plans/<Thema>-Plan.md
    <Antworten>`. Sonst nach dem Commit `/plan-step doc/plans/<Thema>-Plan.md 1` in einer frischen

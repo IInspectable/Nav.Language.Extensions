@@ -214,7 +214,8 @@ Fließtext des Body.
 
 Ein Vorhaben mit mehreren Paketen durchläuft `/plan-create` → (automatisch) `/plan-review` →
 `/plan-step` je Paket oder `/plan-autorun` → manuelle Abnahme (Korpus, VS, VS Code; gesammelt im
-Abschlussbericht bzw. Journal) → `/plan-close` (prüft den Abschluss samt `nav build`/`nav test` und
+Abschlussbericht bzw. Journal, bei vielen Punkten mit `/plan-checklist` als abhakbare Liste, ebenso
+viele offene Fragen) → `/plan-close` (prüft den Abschluss samt `nav build`/`nav test` und
 ReSharper-Inspektion der geänderten Dateien, trägt die Commit-Hashes nach, überführt Restposten ins
 Backlog und archiviert). Ablage: `doc/plans/<Thema>-Plan.md` mit Journal
 `doc/plans/<Thema>-Journal.md`, fertig per `git mv` nach `doc/plans/archive/`; in `doc/nav-backlog.md`

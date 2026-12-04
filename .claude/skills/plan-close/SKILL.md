@@ -25,8 +25,8 @@ erst, wenn
 
 - jedes Paket des Plans im Journal einen Abschnitt hat oder im Plan ausdrücklich gestrichen ist;
 - jedes Kriterium, das das Journal als **nicht belegt** führt (Arten Korpus, VS, VS Code nach
-  `plan-step`), inzwischen abgenommen ist: durchgestrichen mit Beleg im Journal, oder per Aussage des
-  Nutzers in diesem Gespräch;
+  `plan-step`), inzwischen abgenommen ist: durchgestrichen mit Beleg im Journal (auch durch
+  `/plan-checklist <Plan> auswerten`), oder per Aussage des Nutzers in diesem Gespräch;
 - das Paket **N — Nachlese** gebaut ist und keine offene Zeile mehr trägt;
 - kein Fund im Journal „Ziel offen“ hat (`plan-step`, *Funde unterwegs*);
 - `git status` für Plan und Journal sauber ist — sonst gehört der offene Stand zuerst in einen

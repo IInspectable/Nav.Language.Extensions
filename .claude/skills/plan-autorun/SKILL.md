@@ -250,7 +250,9 @@ Nach dem Schluss-Gate oder beim Abbruch, auf Deutsch:
    Einträge, die der Nutzer gegenlesen sollte.
 3. **Offene Abnahmen** als abhakbare Liste, getrennt nach **Korpus**, **VS** und **VS Code**, je
    Punkt mit Paket und dem, was genau zu tun und anzusehen ist (Datei öffnen, tippen, erwartetes
-   Ergebnis; bei Korpus der `nav parity`-Aufruf). Jeder Punkt aus sich heraus verständlich.
+   Ergebnis; bei Korpus der `nav parity`-Aufruf). Jeder Punkt aus sich heraus verständlich. Sind
+   es mehr als eine Handvoll, anbieten, sie mit `/plan-checklist <Plan> abnahmen` als abhakbare
+   Liste aufzubereiten.
 4. **Schluss-Gate:** jeder Lauf mit Ergebnis.
 5. **Abweichungen vom Plan** und, falls abgebrochen, wo.
 6. **Funde:** was die Nachlese erledigt hat, was ins Backlog ging (mit Abschnitt), was verworfen

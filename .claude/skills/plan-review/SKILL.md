@@ -257,6 +257,9 @@ Jeder offene Punkt ist **aus sich heraus verständlich**; der Nutzer soll nicht 
 Einfache Sätze. Fragt der Nutzer nach, was gemeint war, war der Punkt nicht aus sich heraus
 verständlich: die übrigen offenen Punkte mit demselben Blick noch einmal lesen.
 
+Ab etwa acht offenen Fragen anbieten, sie mit `/plan-checklist <Plan> fragen` als abhakbare Liste in
+einem Artifact aufzubereiten; anbieten, nicht ungefragt tun.
+
 ## 5. Urteil
 
 Am Ende genau eins:
