@@ -184,7 +184,7 @@ exponiert die VS-freien Engine-Kerne aus `Nav.Language` als MCP-Tools für einen
 - **`nav_grammar` = statische Sprach-Referenz, zustandslos.** Einziges Tool **ohne** `NavMcpWorkspace`-
   Parameter — die Grammatik ist ein `public const`/`static` in der Engine (`NavGrammar.Ebnf` + `Rules`),
   zur Compile-Zeit aus den `Parse*`-EBNF-Fragmenten des handgeschriebenen Parsers zusammengesetzt
-  (Generator + Drift-Diagnosen NAV001/NAV002, siehe `doc/nav-grammar-status.md`). Daher keine Datei-/
+  (Generator + Drift-Diagnosen NAV001/NAV002, siehe `doc/archive/nav-grammar-status.md`). Daher keine Datei-/
   Solution-Auflösung, kein Paging (die volle Grammatik liegt klar unter dem Result-Limit). `rule` zieht
   eine Einzelproduktion über `NavGrammar.Rules` (Schlüssel = linke Seite); **Stolperstein:**
   Nebenproduktionen (z.B. `arrayType`) haben keinen eigenen Schlüssel, sondern stecken im Fragment ihrer
@@ -240,12 +240,12 @@ exponiert die VS-freien Engine-Kerne aus `Nav.Language` als MCP-Tools für einen
   nötig). Seit der Runner-Anbindung läuft die Suite auch in **`nav test`** mit — nach dem net472-NUnit-Lauf
   ruft `Invoke-Test` `dotnet test … -c <Configuration> --no-build`, gated auf die gebaute
   `bin\<Configuration>\net10.0\Nav.Language.Mcp.Tests.dll` (fehlt sie, Hinweis statt Fehler; Voraussetzung
-  ist ein vorheriges `nav build`). Plan/Handoff des Testpakets: `doc/nav-mcp-tests-status.md`.
+  ist ein vorheriges `nav build`). Plan/Handoff des Testpakets: `doc/archive/nav-mcp-tests-status.md`.
 - **stdio-Transport** bleibt separat zu prüfen: Discovery/Serialisierung/JSON-Parameter-Binding über den
   tatsächlichen JSON-RPC-Kanal (`initialize` → `tools/list` → `tools/call`) deckt das direkte
   Methoden-Testen bewusst **nicht** ab — dafür der manuelle stdio-Smoke gegen die laufende `nav.mcp` bzw.
   den Single-File-Publish (ein optionaler In-Memory-Protokolltest über das MCP-SDK ist in
-  `doc/nav-mcp-tests-status.md` als Step 6 skizziert).
+  `doc/archive/nav-mcp-tests-status.md` als Step 6 skizziert).
 - **Build:** `dotnet build Nav.Language.Mcp/Nav.Language.Mcp.csproj` (net10), 0 Warnungen.
   Server lokal: `dotnet Nav.Language.Mcp/bin/Debug/net10.0/nav.mcp.dll <workspace-root>`.
 - **Publish:** `nav publish` veröffentlicht den MCP-Server als **self-contained Single-File**

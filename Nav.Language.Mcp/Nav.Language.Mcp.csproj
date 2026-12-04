@@ -27,7 +27,7 @@
          die wir NICHT nutzen (LoggerConfig baut FileTarget + Log4JXmlEventLayout direkt per new). Ein NLog-
          Update behebt es nicht (6.1.4 geprüft; NLog.Targets.Network 6.0.4 ist bereits neueste), ehrlich
          entfernbar ist NLog nur per eigenem Logging-Refactoring quer durch alle Hosts. Details:
-         doc/nav-mcp-trimming-status.md. -->
+         doc/archive/nav-mcp-trimming-status.md. -->
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

@@ -346,7 +346,7 @@ Swallow). Fehlt die Deklaration, fehlt die Callable; ein `return next.Cancel()` 
 ein **Compile-Fehler** (die geerbte Framework-`Cancel()` liefert `CANCEL`, nicht den opaken
 Context-`Result`) — Deklaration und Implementierung können nicht mehr auseinanderlaufen. **V1 bleibt
 unverändert** (unbedingtes Cancel in jedem Context). Grund, Entscheidungen (E1–E6) und Diagnosen
-(Nav5000/Nav0125/Nav0126) stehen in **`doc/nav-cancel-keyword-status.md`**; das Golden dazu ist
+(Nav5000/Nav0125/Nav0126) stehen in **`doc/archive/nav-cancel-keyword-status.md`**; das Golden dazu ist
 `Regression/Tests/V2/CancelFlow.nav`.
 
 **`[notimplemented]`/`[donotinject]` (beide korpus-real — 5 bzw. 6 echte `.nav`, kein opt-out).**

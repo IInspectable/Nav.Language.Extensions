@@ -751,7 +751,7 @@ Alternative (mehr Test-Churn): die per-Regel-Tests auf Whole-File umstellen — 
    nur noch `Nav0000`. **`Nav3001` ist entfallen:** die Zeilenanfang-Regel erzwingt jetzt der **Lexer** (ein `#`
    mitten in der Zeile ist gar keine Direktive, sondern ein `Unknown`/`Nav0000`), nicht mehr eine Parser-Diagnose.
    (Die frühere `ParseDirectives`/`ReportDirectiveDiagnostics`-Vorlaufmechanik ist durch `NavDirectiveParser`
-   ersetzt — siehe `doc/nav-directive-subparser.md`.)
+   ersetzt — siehe `doc/archive/nav-directive-subparser.md`.)
    Das Gate (`NavParserDifferentialTests`) vergleicht jetzt zusätzlich die Diagnostics
    und stellt nur noch Dateien mit ANTLR-**Parser**-Recovery (`Nav0002`) zurück — die beiden reinen
    Präprozessor-Dateien (`PreprocessorDirective.nav`, `PreprocessorNotAtLineStart.nav`) laufen voll mit.

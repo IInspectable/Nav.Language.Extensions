@@ -11,7 +11,7 @@
 > reine **Nav→Nav-Navigation** (`taskref`/`task X;` → `task`-Definition) läuft über `NavGoToService` in der
 > Engine und wird in `Nav.Language.Tests\GoTo` getestet — **nicht** Teil dieses Backlogs.
 >
-> Einordnung/Vorgeschichte: [[nav-codeanalysis-tests]], `doc/nav-codegen-v2-choice-navigation-status.md`.
+> Einordnung/Vorgeschichte: [[nav-codeanalysis-tests]], `doc/archive/nav-codegen-v2-choice-navigation-status.md`.
 
 ## Arbeitsweise (Wiederholung der Projektregeln)
 

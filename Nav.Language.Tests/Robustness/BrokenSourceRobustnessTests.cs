@@ -14,7 +14,7 @@ namespace Nav.Language.Tests.Robustness;
 
 /// <summary>
 /// Robustheits-Tests der Feature-Pipeline auf kaputtem Source (Befunde der systematischen
-/// NRE-/Exception-Analyse, siehe doc/nav-broken-source-robustness.md): syntaktisch bzw. semantisch
+/// NRE-/Exception-Analyse, siehe doc/archive/nav-broken-source-robustness.md): syntaktisch bzw. semantisch
 /// fehlerhafter .nav-Source — wie er beim Tippen in VS ständig entsteht — darf die Engine-Kerne von
 /// Classification, Diagnostics und QuickInfo niemals crashen. Die Services degradieren (leere oder
 /// teilweise Ergebnisse), statt zu werfen.

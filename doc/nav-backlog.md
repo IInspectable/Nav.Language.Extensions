@@ -1,113 +1,111 @@
 ﻿# Nav — Offene Punkte / Backlog
 
-> Stand: 2026-07-04, Branch `feature/nav-parser`. Sammel- und Priorisierungsliste der noch offenen
-> Arbeiten. Detailwahrheit steht jeweils im verlinkten Statusdokument — hier nur die Kurzfassung zum
-> Draufschauen und Bearbeiten. Erledigtes wandert raus (oder wird abgehakt), nicht kommentiert.
+> Stand: 2026-12-04. Das **eine lebende Backlog** des Repos: hier steht nur, was offen ist. Erledigtes
+> wird gelöscht, nicht abgehakt — die Geschichte trägt Git. Jeder Eintrag ist aus sich heraus
+> verständlich (Gegenstand, Fundstelle, was offen ist, Herkunft).
+>
+> Größere Vorhaben haben ein eigenes Arbeitsdokument; Pläne liegen künftig unter `doc/plans/` und stehen
+> hier nur mit **einer Zeile + Verweis**. Abgeschlossene Status-Dokumente liegen in `doc/archive/` (reines
+> Protokoll; offene Reste daraus sind unten übernommen).
 
-## Kontext
+## Laufende/geplante Vorhaben
 
-- Parser-Umbau „Kolibri", Nullable-Kampagne, Grammatik-Export, Versionierung, ReSharper-Sweep sind
-  **abgeschlossen** — siehe die jeweiligen Statusdokumente.
-- Was hier steht, zerfällt in **ein echtes Feature-Cluster** (Pragmas/Versionierung) und ansonsten
-  **Politur/Optional**. Der einzige nennenswerte Architektur-Rest ist der VS-GoTo-Kern.
+- **Activity-Diagramm** (interaktiver `.nav`-Graph im VS-Code-Webview, Konzept abgestimmt, nicht umgesetzt) —
+  [nav-diagram-status.md](nav-diagram-status.md)
+- **Syntax Tree Visualizer** (VS-Toolfenster für Parser-Entwickler, Konzept/Handoff, nicht umgesetzt) —
+  [nav-syntax-tree-visualizer.md](nav-syntax-tree-visualizer.md)
+- **VS-Extension auf LSP umstellen** (`nav.lsp` als Gehirn der VS-Extension, Sondierung abgeschlossen) —
+  [nav-vs-lsp-migration.md](nav-vs-lsp-migration.md)
+- **MCP-Ausbau aus Agentensicht** (priorisierte Lücken des MCP-Servers) —
+  [nav-mcp-agent-gap-analysis.md](nav-mcp-agent-gap-analysis.md)
+- **CodeAnalysis-Navigation: Test-Lücken & Konsistenz** (Review-Backlog der Roslyn-Brücke) —
+  [nav-codeanalysis-navigation-review.md](nav-codeanalysis-navigation-review.md)
 
 ---
 
-## 1. Pragmas / `#version` — größte inhaltliche Restbaustelle
+## 1. Direktiven / `#pragma`
 
-Quelle: `doc/nav-pragmas-versioning-status.md` (Roadmap), `doc/nav-directive-subparser.md`.
+Fundament: der Direktiv-Sub-Parser `NavDirectiveParser` (`Nav.Language/Syntax/NavDirectiveParser.cs`,
+Keyword-Dispatch in `ParseDirective`, Z. 75 ff.). Heute kennt er nur `#version`; `#pragma` ist ein leerer
+Erweiterungspunkt (`ParsePragma`, Z. 102 — jedes Subjekt → `Nav3001`). Herkunft:
+`doc/nav-pragmas-versioning-status.md` (Roadmap), `doc/archive/nav-directive-subparser.md` („Nachgelagert").
 
-- [x] **Erstes echtes v2-Feature einziehen** — **erledigt (V2-Codegen S4a):** `Continuation` und
-  `ChoiceParameters` in `NavLanguageFeature` + `NavLanguageFeatures.RequiredVersion`; `Nav5000` wird real
-  über den Analyzer `Nav5000FeatureRequiresNavLanguageVersion` ausgelöst (nicht über einen Semantik-Lauf-
-  Aufruf — die Analyzer-Pipeline yieldet Diagnosen). Die Versions-Gate-Maschinerie ist damit in Gebrauch.
-- [ ] **`#pragma warning disable <NavXXXX>`** (heißer Kandidat) — `WarningDirectiveSyntax` (analog
-  `VersionDirectiveSyntax`) + Diagnose-Filterschicht als Cross-Run-Pass + Ebene-2-Lexing-Entscheidung
-  (Komma/Zweitwörter als eigene Token vs. Text-Matching).
-- [ ] **QuickInfo/Hover auf Direktiven.**
-- [x] **Code-Fix** zu `Nav3002` / `Nav3003` / `Nav5001` — **komplett** (Steps 2–5). `Nav5001` →
-  `SetSupportedLanguageVersionCodeFix`, `Nav3002` → `SetValidLanguageVersionCodeFix`, `Nav3003` →
-  `MoveVersionDirectiveToTopCodeFix` (Direktive an den Dateikopf verschieben bzw. entfernen). Alle drei
-  laufen über den LSP (`NavCodeActionService`) **und** als VS-Lightbulb (SuggestedActionProvider in
-  `Nav.Language.ExtensionShared/CodeFixes/`). Status: `doc/nav-version-codefixes-status.md`.
-- [ ] **Generische Direktiven** (`#region`, `#if`) — Weg-B-Fundament steht; offen: Placement-Regel lockern
-  (Direktiven überall zulassen) + je Direktive ein Sub-Parser-Zweig samt Knotentyp.
-- [x] **Lexer-LF-Fallstrick** — `ScanPreprocessor` terminiert jetzt bei jedem Zeilenende (LF/CR/NEL/LS/PS),
-  nicht mehr nur `\r\n`; `inTextMode`-Sonderfall entfernt. Verhaltensneutral für CRLF. Tests:
-  `LanguageVersionTests.LfTerminatedDirective_*`. Detail: `doc/nav-pragmas-versioning-status.md`.
-- [x] **Optional:** `LanguageVersion` in `nav_outline` ausweisen — `NavOutlineResult` trägt jetzt
-  `languageVersion` (numerisch) + `hasVersionDirective` (explizit vs. Default), gemappt aus
-  `unit.LanguageVersion` / `unit.Syntax.LanguageVersionDirective`.
-- [ ] **Optional:** dasselbe für `nav_workspace` — bewusst offen: das Tool listet Pfade **ohne** Parse; die
-  Version je Datei zu ermitteln erforderte ein Parse/`#version`-Lesen pro Eintrag und steht im
-  Spannungsverhältnis zum Paging-/Token-Budget.
+- [ ] **`#pragma warning disable/restore <NavXXXX>`** — Diagnosen in `.nav`-Dateien gezielt unterdrücken.
+  Fehlt komplett. Nötig: ein `WarningDirectiveSyntax` (analog `VersionDirectiveSyntax`) im
+  `ParsePragma`-Zweig, die eigentliche Unterdrückung als eigener Durchlauf über alle Direktiven (Muster
+  `NavParser.ResolveLanguageVersion`), plus die offene Lexing-Entscheidung, ob Komma und Zweitwörter
+  (`disable`/`restore`/`once`) eigene Token werden (Komma ist heute ein 1-Zeichen-`PreprocessorText`).
+- [ ] **QuickInfo/Hover auf Direktiven** — Hover über `#version`/`#pragma` liefert nichts:
+  `NavHoverService.GetKeywordHover` (`Nav.Language/QuickInfo/NavHoverService.cs:60`) sucht nur im
+  signifikanten Token-Strom (`SyntaxTree.Tokens`), Direktiven sind aber strukturierte Trivia.
+- [ ] **Generische Direktiven `#region`/`#endregion`, `#if`/`#else`/`#endif`** — heute → `BadDirective` +
+  `Nav3000`. Je Direktive ein Zweig in `NavDirectiveParser.ParseDirective` samt eigenem
+  `DirectiveTriviaSyntax`-Knoten (`sealed partial`, `[SampleSyntax]`); `#if` braucht zusätzlich eine
+  Bedingungsauswertung (Direktiven-Stack).
 
-## 2. Completion-Verfeinerungen (optional)
+## 2. LSP
 
-Quelle: `doc/nav-completion-status.md`.
+Herkunft: `doc/nav-lsp-status.md` §4.
 
-- [x] **C4 — baumbasierte Suppression** — **additiv umgesetzt** (kein Vollersatz): Der Baum trägt nur
-  für wohlgeformte, an einem Wirt hängende Code-Blöcke sauber (`CodeSyntax`-Knoten, auch mehrzeilig);
-  malformte/übersprungene Blöcke liegen in `SkippedTokensTrivia`, unterminierte Strings bilden kein
-  `StringLiteral`-Token. `Classify` unterdrückt Code-Block-Inhalt jetzt baumbasiert (`InCodeBlock`)
-  **ODER** über den bisherigen Zeilen-Scan → mehrzeilige wohlgeformte Blöcke gefixt, Recovery-/String-
-  Fälle unverändert. Test `InMultilineCodeBlock_OffersNothing`. Detail: `doc/nav-completion-status.md`
-  (Workstream C, C4).
-- [x] **Node-Deklarations-„Schwanz"** — **umgesetzt**: hinter Schlüsselwort/Name einer schlüsselwort-eingeleiteten
-  Knoten-Deklaration (`exit e ▸`, `choice c ▸`, `dialog d ▸`, `view v ▸`, `task Sub ▸`) liefert `Classify` jetzt
-  `Suppress` statt des pauschalen `Fallback`; beim init-Knoten (ohne bereits vorhandene `do`-Klausel) der neue
-  Kontext `InitNodeTail` → nur das `do`-Keyword. Grammatik-Autorität: neuer Helfer
-  `NavCompletionContext.EnclosingNodeDeclaration`. Tests: `InitNodeTail_*`, `NodeDeclarationTail_*`. Detail:
-  `doc/nav-completion-status.md`.
-- [x] **Singleton-Code-Deklarationen** (`code`, `base`, `generateto`, `params`, `result`,
-  `namespaceprefix`) werden erneut angeboten, obwohl am Wirt schon vorhanden → **umgesetzt**: Die
-  Completion filtert am Wirt bereits deklarierte Singletons heraus (alle Code-Deklarationen sind `?`,
-  einzig `using` ist `*`/wiederholbar). `CodeBlockFacts.AvailableDeclarationKeywords(host, present)` als
-  Grammatik-Autorität; der Wirt-Zustand kommt aus den direkten `CodeSyntax`-Kindern des Wirt-Knotens (den
-  gerade bearbeiteten Block ausgenommen), getragen über `NavCompletionContext.PresentCodeKeywords`. Detail:
-  `doc/nav-completion-status.md`.
+- [ ] **`workspace/didChangeWorkspaceFolders` / Multi-Root** — in einem VS-Code-Multi-Root-Workspace
+  lädt der Server nur den **ersten** Ordner (`rootUri`, `Nav.Language.Lsp/NavLanguageServer.cs:114`).
+  Bewusst vertagt: das Protokoll-Paket 17.2.8 kennt Workspace-Folders nicht (DTOs müssten wie
+  `callHierarchyProvider` in `Nav.Language.Lsp/CallHierarchy/NavServerCapabilities.cs` von Hand nachgerollt
+  werden), und `NavWorkspaceCore` (`Nav.Language/Workspace/NavWorkspaceCore.cs`) hält genau **eine**
+  `NavSolution` mit einem `SolutionDirectory`. Echter Nutzen nur mit vollem Multi-Root (Union aller
+  Wurzeln). Wieder aufgreifen bei konkretem Multi-Root-Bedarf oder neuerem Protokoll-Paket.
+- [ ] **Inkrementeller Dokument-Sync** — der Server meldet `TextDocumentSyncKind.Full`
+  (`Nav.Language.Lsp/NavLanguageServer.cs:61`), jede Änderung überträgt die ganze Datei. Bewusst offen:
+  bei typischen `.nav`-Größen kein spürbarer Nutzen; aufgreifen bei sehr großen Dateien/spürbarer Sync-Last.
 
-## 3. LSP-Restpunkte
+## 3. MCP
 
-Quelle: `doc/nav-lsp-status.md §4`.
+Herkunft: `doc/nav-pragmas-versioning-status.md`.
 
-- [x] **VS-`GoToSymbolBuilder` ruft den Engine-Kern auf** — **umgesetzt**: Die Nav→Nav-Zielauflösung
-  läuft jetzt für alle vier Zweige (Include, Task-Node, Node-Referenz, Exit-Referenz) über die geteilte
-  Autorität `NavGoToService.GetGoToLocations(ISymbol)` (→ `GoToTargetResolver`); VS steuert nur noch
-  Präsentation (Anzeigename/Icon) und die Sprünge in den generierten C#-Code bei. Damit ist „eine Engine"
-  auch für VS-GoTo real — keine parallel gepflegte Zielsemantik mehr. Verhaltensneutral (net472-Suite
-  1306 grün, `NavGoToServiceTests` auf beiden TFMs grün, Solution baut).
-- [ ] **`workspace/didChangeWorkspaceFolders`** — **bewusst vertagt** (Analyse 2026-07-04). Drei Gründe:
-  (1) Das Protokoll-Paket **17.2.8 kennt Workspace-Folders gar nicht** (weder `InitializeParams.workspaceFolders`,
-  noch der `ServerCapabilities.workspace`-Zweig, noch ein `didChangeWorkspaceFolders`-DTO/`Methods`-Konstante) →
-  alle Formen müssten von Hand nachgerollt werden (wie `callHierarchyProvider` in `NavServerCapabilities`).
-  (2) Der **Engine-Kern ist strukturell Single-Root**: `NavWorkspaceCore` hält genau **eine** `NavSolution` mit
-  **einem** `SolutionDirectory`; echtes Multi-Root berührt `NavWorkspaceCore`, `NavSolution` und das
-  `.navignore`-Laden — kein reiner Host-Handler. (3) **Kein akuter Leidensdruck**: Der `vscode-languageclient`
-  füllt `rootUri` aus Rückwärtskompatibilität immer mit dem *ersten* Workspace-Ordner (auch im Multi-Root-Fall) →
-  der Server lädt heute schon (nur eben nur diesen ersten Ordner), statt still leer zu bleiben. Ein *minimaler*
-  Umbau (Fallback „erster Ordner", Notification annehmen, Voll-Reload vom primären Root) wäre beim VS-Code-Client
-  praktisch ein **No-Op** (der gepinnte `rootUri` ändert sich nicht) und brächte keinen sichtbaren Nutzen; echten
-  Mehrwert gäbe nur **volles** Multi-Root (Union aller Wurzeln). Wieder aufgreifen, wenn ein konkreter
-  Multi-Root-Bedarf entsteht oder das Protokoll-Paket auf eine Version mit nativer Folder-Unterstützung gehoben wird.
-- [x] **Severity-Mapping `Suggestion → Hint`** — umgesetzt: `LspMapper.ToLsp` bildet `NavSeverity.Suggestion`
-  jetzt auf `DiagnosticSeverity.Hint` (statt `Information`) ab — die sauberste Tier-Zuordnung (weichste
-  Engine-Stufe → weichste LSP-Stufe). Heute noch ohne sichtbaren Effekt (kein Descriptor emittiert
-  `Suggestion`), greift aber, sobald es solche Diagnostics gibt. Fallback (unbekannt) bleibt `Information`.
-- [ ] **Optional (bewusst offen):** inkrementeller Doc-Sync statt Full — geringer Nutzen bei kleinen
-  `.nav`-Dateien, echte Zusatzkomplexität (Range-Edits auf gehaltenem Text). Wieder aufgreifen bei
-  konkretem Bedarf (sehr große Dateien / spürbare Sync-Last).
+- [ ] **Sprachversion in `nav_workspace`** — `nav_outline` weist `languageVersion`/`hasVersionDirective`
+  aus (`Nav.Language.Mcp/Tools/NavOutlineResult.cs:27`), `nav_workspace` nicht
+  (`NavWorkspaceResult`/`NavFileEntry` in `Nav.Language.Mcp/Tools/NavWorkspaceResult.cs`). Bewusst offen:
+  das Tool listet Pfade **ohne** Parse; die Version je Datei kostete ein `#version`-Lesen pro Eintrag und
+  kollidiert mit dem Paging-/Token-Budget.
 
-## 4. MCP-Erweiterungen (optional)
+## 4. V2-Codegen / V2-Navigation
 
-Quelle: `doc/nav-mcp-status.md §5`.
+- [ ] **Laufzeitverifikation der `--^`-Continuation (GoTo-Fortsetzung)** — der V2-Codegen erzeugt für
+  `View --^ Task` den Ausdruck `_wfs.GotoGUI(to).Concat(GotoTask<…>(…))`
+  (`Nav.Language/CodeGen/V2/CodeModel/CallContextCodeModel.cs:202`, Boundary aus `BuildTaskBegins`, Z. 246).
+  Im Repo ist nur bewiesen, dass das gegen die Stubs kompiliert (`Nav.Language.Tests/Resources/FrameworkStubs.cs:96`).
+  Der `TWO_STEP`-Pfad `GotoGUI(…).Concat(GotoTask(…))` ist im echten Framework un-exerziert (Framework-Autor-TODO
+  im `TWO_STEP…`-Konstruktor des Framework-Repos). Offen: ein Laufzeit-Smoke-Test **im Framework-Repo**;
+  schlägt er fehl, ist `--^` zu gaten (Nav5000-Mechanik, `NavLanguageFeature`). `o-^` ist davon nicht
+  betroffen. Herkunft: `doc/archive/nav-codegen-v2-status.md` („Offene Gating-Entscheidungen", Punkt 1).
+- [ ] **Find-References für Nav-Symbole: C#-Aufrufstellen fehlen für Choices (und uneinheitlich für alle
+  Symbole)** — „Alle Referenzen" auf eine V2-Choice liefert nur die Nav-Kanten (`--> Choice_X`), keine
+  C#-Aufrufstellen `next.Choice_X(…)` im Nutzer-Logic-Code. `WfsReferenceFinder.FindReferencesAsync`
+  (`Nav.Language.CodeAnalysis/FindReferences/WfsReferenceFinder.cs:64`) behandelt nur
+  `ITaskDefinitionSymbol`. Ein Choice-Sonderzweig wurde gebaut und wieder entfernt (er fand nur generiertes
+  Delegations-Plumbing in `{Task}WFSBase`). Offen: Find-References **einheitlich** für Trigger/Task/Choice
+  auf die echten `next.X(…)`-Aufrufstellen ausrichten. Herkunft:
+  `doc/archive/nav-codegen-v2-choice-navigation-status.md` (Abschnitt D).
+- [ ] **VS-Klickpfad der V2-Choice-Navigation verifizieren** — die Glyphen „Go To Choice Definition" auf
+  `{Choice}Logic` und auf `next.{Choice}(…)` (`IntraTextGoToTagSpanBuilder.VisitNavChoiceAnnotation`/
+  `VisitNavChoiceCallAnnotation` mit `NavChoiceCallerLocationInfoProvider`/`NavChoiceCallLogicLocationInfoProvider`
+  in `Nav.Language.ExtensionShared`) sind in Visual Studio nie geklickt worden. Die Roslyn-Ebene ist in
+  `Nav.Language.CodeAnalysis.Tests` (Choice-Tests) abgedeckt; offen ist der Durchstich in der IDE. Werkzeug:
+  `Demos/NavV2NavigationDemo` (Checkliste in deren `README.md`, Abschnitt C „Choice", noch nicht abgehakt).
+  Herkunft: `doc/archive/nav-codegen-v2-choice-navigation-status.md` („Feature komplett").
 
-- [ ] **Whole-File-Modus** für `nav_code_actions` (alle Fixes einer Datei ohne Symbolname).
-- [ ] **`apply`-Flag** für die (derzeit read-only) mutierenden Tools.
+## 5. Tests / Infrastruktur
 
-## 5. Manuelle Verifikation offen
+- [ ] **Flaky Semantik-Cache-Tests unter Volllast** — `NavWorkspaceCoreSemanticCacheTests`
+  (`Nav.Language.Tests/Workspace/NavWorkspaceCoreSemanticCacheTests.cs`), insbesondere
+  `OutOfBandChange_SecondScanRebuildsOnlyThatFile` (Z. 105) und `SecondScan_ReturnsSameUnitInstances` (Z. 89),
+  schlagen im vollen net10-Lauf sporadisch fehl und sind isoliert grün. Mehrfach beobachtet, Ursache nicht
+  untersucht. Stört jede Verifikation („ist das rot echt?"). Herkunft: `doc/archive/nav-cancel-keyword-status.md`
+  (Verifikation S2–S6).
 
-Quelle: `doc/nav-skiped-tokens-as-trivia.md`.
+## 6. Manuelle Verifikation offen
 
-- [ ] **VS-Extension:** `init [];` öffnen — Klammern weiterhin rot, Tooltip korrekt?
-- [ ] **LSP-Smoke:** Diagnose (Squiggle) für `init [];` unverändert?
+Herkunft: `doc/archive/nav-skiped-tokens-as-trivia.md` (Verifikation, Punkte 4/5).
+
+- [ ] **VS-Extension:** `init [];` öffnen — Klammern weiterhin rot, Fehler-Tooltip korrekt?
+- [ ] **LSP-Smoke:** Diagnose (Squiggle) für `init [];` unverändert, keine Semantic-Token-Farbe für die Klammern?
