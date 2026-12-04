@@ -17,7 +17,7 @@ nie eigene Sprachlogik:
 | `Nav.Language.Extension2026` | net472, VSIX | Visual-Studio-2026-Extension. |
 | `Nav.Language.Lsp` | net10.0, `nav.lsp` | LSP-Server (stdio, JSON-RPC). |
 | `Nav.Language.Mcp` | net10.0, `nav.mcp` | MCP-Server (stdio). |
-| `Nav.Cli` | net472, `nav.exe` | CLI-Codegenerator/Analyzer. |
+| `Nav.Cli` | net10.0, `nav.exe` | CLI-Codegenerator/Analyzer. |
 | `Nav.Language.BuildTasks` | — | MSBuild-Task, übersetzt `.nav` beim Build zu C#. |
 
 ## Voraussetzungen
@@ -79,6 +79,21 @@ grün sein. Test-Framework ist **NUnit**.
   VSTest-Adapter ist in der Test-`.csproj` bewusst nur für net10.0 referenziert.
 - **.NET 10:** `dotnet test Nav.Language.Tests\Nav.Language.Tests.csproj -f net10.0`. `--filter`
   funktioniert hier, z.B. `--filter "FullyQualifiedName~Completion"`.
+- **`nav test` baut nicht selbst** — vorher `nav build`, sonst testet es veraltete Assemblies.
+
+### Goldens & Snapshots pflegen
+
+- **Regression-Snapshots (Codegen):** erst den `[Explicit]`-Test `RegressionTests.GenerateFiles`
+  laufen lassen (erzeugt die `.cs` neben den Fixtures), dann `nav snapshot` — das kopiert nur
+  `.cs` → `.expected.cs`.
+- **Syntax-Goldens (Parser):** `[Explicit]` `SyntaxGoldenTests.UpdateGolden` (net10, nach dem Build)
+  schreibt alle `.tokens`/`.tree`/`.diag`/`.trivia` neu. Danach den Diff prüfen
+  (`git diff --numstat`) und reinen Zeilenenden-Churn an unveränderten Dateien (v.a. `.trivia`)
+  zurücksetzen. Regressionswächter für Recovery-Änderungen ist
+  `NavParserGoldenTests.ParsesAndRoundTripsAllTypingPrefixes`.
+- **Diagnostics-Fixtures:** der Helfer `DiagnosticTests.FixTests` taugt nur für eigenständige
+  Fixtures — er baut ohne Dateipfad und erzeugt für `taskref`-/Include-Fixtures falsche `Nav0003`.
+  Erwartungszeilen dort von Hand pflegen.
 
 ## Hosts lokal starten & debuggen
 
@@ -95,12 +110,13 @@ zerstören sie die Protokoll-Frames.
 ### MCP-Server (`nav.mcp`)
 
 - Bauen: `dotnet build Nav.Language.Mcp\Nav.Language.Mcp.csproj -c Debug`.
-- Kommuniziert über stdio (JSON-RPC). Für einen stdio-Smoke muss `stdin` offen bleiben. Tools und
+- Kommuniziert über stdio (JSON-RPC). Für einen stdio-Smoke muss `stdin` offen bleiben, sonst
+  verarbeitet der Server nichts (z.B. `( cat requests.jsonl; sleep 8 ) | nav.mcp.exe <root>`). Tools und
   Betrieb: [`nav-mcp-status.md`](nav-mcp-status.md).
 
 ### CLI (`nav.exe`)
 
-- Kommandozeilen-Codegenerator/Analyzer (net472). Bauen über `nav build` oder
+- Kommandozeilen-Codegenerator/Analyzer (net10.0). Bauen über `nav build` oder
   `dotnet build Nav.Cli\Nav.Cli.csproj`.
 
 ## Publish / Deployment

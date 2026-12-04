@@ -68,7 +68,11 @@ ReSharper inspiziert nur **ein** TFM. Ein „redundant"-Treffer in einem multi-t
   `.editorconfig`. Orthogonal zu Roslyn `dotnet_diagnostic.*`. Beispiele: `unused_auto_property_accessor_global`
   (DTO-/CodeModel-/Polyfill-Props, die nur via Serialisierung/StringTemplate/Compiler genutzt werden — für die
   „Global"-Heuristik unsichtbar), Test-Ordner `possible_null_reference_exception`/`assign_null_to_not_null_attribute`
-  (inhärenter Test-Stil), `xaml_binding_with_context_not_resolved` (Designtime-DataContext).
+  (inhärenter Test-Stil), `xaml_binding_with_context_not_resolved` (Designtime-DataContext),
+  `collection_never_queried_global`/`collection_never_updated_global` (serialisierungs-only DTO-Listen; die
+  „Global"-Heuristik übersieht auch ein `.Add` in einem bedingten Zweig).
+- **Nebenbei-Cleanups** (z.B. redundante `using`) erhalten Kodierung und Zeilenenden der Datei; eine fehlende BOM
+  nicht im selben Zug „mitnormalisieren" — das ist Aufgabe von `nav fixenc`.
 - **Inline gezielt** (mit Kurzbegründung eine Zeile darüber): `// ReSharper disable once <PascalCaseId>` bzw.
   Block `// ReSharper disable <Id>` … `// ReSharper restore <Id>`. **IDs sind PascalCase** (nicht snake_case) —
   das ist der häufigste Fehler.
@@ -77,4 +81,5 @@ ReSharper inspiziert nur **ein** TFM. Ein „redundant"-Treffer in einem multi-t
 
 Nach jedem Sweep: `nav build` (0/0, inkl. VS-Ext net472) + Tests auf **beiden** TFMs (`nav test` + net10). Endziel
 ist eine Restliste aus ausschließlich dokumentierten, geprüften Keeps/FPs — keine blind gekürzten Treffer.
-Historische Sweep-Ergebnisse/Zahlen gehören ins Memory bzw. `doc/`, nicht in diesen Skill.
+Historische Sweep-Ergebnisse/Zahlen gehören in die Commit-Historie bzw. `doc/`, nicht in diesen Skill
+(und nicht ins Auto-Memory).

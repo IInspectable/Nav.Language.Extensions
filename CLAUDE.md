@@ -56,7 +56,9 @@ Protokoll/UI hinzu, nie eigene Sprachlogik.
   `FindReferences`, `Annotation`). Bewusst VS/Roslyn-gekoppelt.
 - **`Nav.Language.ExtensionShared`** (`.shproj`) + **`Nav.Language.Extension2026`** (net472, VSIX) —
   die Visual-Studio-Extension. Editor-Integration (Classification, Tagging, IntelliSense, Outlining,
-  Optionen). Roslyn-/`Microsoft.VisualStudio.Text`-lastig.
+  Optionen). Roslyn-/`Microsoft.VisualStudio.Text`-lastig. Die `.projitems` des Shared-Projekts ist
+  eine **explizite Dateiliste (kein Glob)** — jede neue `.cs` dort eintragen, sonst `CS0246` (u.a. im
+  `_wpftmp`-Teilbuild).
 - **`Nav.Language.Lsp`** (net10.0, Assembly **`nav.lsp`**) — LSP-Server über `StreamJsonRpc` +
   `Microsoft.VisualStudio.LanguageServer.Protocol`. Stdio, JSON-RPC. Übersetzt nur LSP-DTOs ↔
   Engine-Kerne. Statusdokument: `doc/nav-lsp-status.md` (Pflichtlektüre für LSP-Arbeit).
@@ -73,7 +75,7 @@ Protokoll/UI hinzu, nie eigene Sprachlogik.
   die mutierenden Tools (`nav_rename`, `nav_code_actions`, `nav_format`) sind **read-only** und liefern
   nur das Edit-Set (`nav_format` zusätzlich den komplett formatierten Text). Statusdokument:
   `doc/nav-mcp-status.md`.
-- **`Nav.Cli`** (net472, Assembly **`nav.exe`**) — Kommandozeilen-Codegenerator/Analyzer.
+- **`Nav.Cli`** (net10.0, Assembly **`nav.exe`**) — Kommandozeilen-Codegenerator/Analyzer.
 - **`Nav.Language.BuildTasks`** — MSBuild-Task + `Pharmatechnik.Nav.Language.targets`, übersetzt
   `.nav` beim Build zu C#.
 
@@ -100,7 +102,7 @@ z.B. `nav.lsp`) — Namespaces im Code bleiben dadurch stabil.
 | `nav test` | Tests via gebündeltem NUnit-Console-Runner (net472). |
 | `nav publish` | Solution (Debug) bauen und alle Deliverables unter `deploy\` bereitstellen: `Build Tools`, VS-Code-Extension (`deploy\vscode`, mit eingebettetem LSP) und MCP-Single-File (`deploy\mcp\nav.mcp.exe`). |
 | `nav install` | VS-2026-Extension-VSIX in Visual Studio installieren. |
-| `nav snapshot` | Regression-Snapshots (`.expected.cs`) neu erzeugen. |
+| `nav snapshot` | Regression-Snapshots (`.expected.cs`) neu erzeugen. Kopiert nur die vorhandenen `.cs` → `.expected.cs`; die `.cs` erzeugt vorher der `[Explicit]`-Test `RegressionTests.GenerateFiles`. |
 | `nav incminor` / `incmajor` | Nächstes Minor-/Major-Version-Tag (`vX.Y.0`) auf HEAD anlegen (`-Push`/`-Force`). Der Patch zählt automatisch — kein `incbuild` mehr. |
 | `nav release` | Aktuelle Version (`Major.Minor.(TagPatch+Commits)`) als `v<Version>`-Tag auf HEAD pinnen und nach origin pushen (Clean-Tree-Check + Sicherheitsabfrage, `-Force`) → löst den CI-Release-Build aus. |
 | `nav newbranch <name>` / `rmbranch` | Branch + Geschwister-Worktree anlegen/entfernen. |
@@ -114,7 +116,9 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
 
 - **In einer frischen/nicht-interaktiven Shell ist `nav` nicht geladen** (das `$PROFILE` läuft dort
   nicht). Einmal pro Sitzung `. .\Tools\Commands\Import-NavCommands.ps1` dot-sourcen, danach steht `nav`
-  zur Verfügung.
+  zur Verfügung. In der Bash-Shell gibt es `nav` gar nicht → `nav …` immer über PowerShell.
+- **`nav test` baut nicht selbst** — es führt nur die vorhandenen Test-Assemblies aus. Vorher
+  `nav build` (bzw. `dotnet build`), sonst läuft der Test gegen eine veraltete `Nav.Language.dll`.
 - **net472:** ausschließlich `nav test` (gebündelter NUnit-Console-Runner unter
   `Build\nunit.consolerunner\`). **`dotnet test -f net472` läuft ins Leere (0 Tests)** — der
   VSTest-Adapter (`Microsoft.NET.Test.Sdk`/`NUnit3TestAdapter`) ist in der Test-`.csproj` bewusst nur
@@ -145,9 +149,18 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
   **Commit-Message** liefern — als Text/Kommentar, nicht als Aktion.
 - **Niemals selbst einchecken/committen.** Den eigentlichen Commit macht ausschließlich der Nutzer
   (nach Review + Check). Die gelieferte Commit-Message ist genau dafür da.
+- **Projektwissen gehört ins Repo, nie ins Auto-Memory.** Stand, Entscheidungen samt Begründung,
+  Fallen und offene Punkte werden im Repo festgehalten: Stand/Plan in Arbeitsdokumenten unter `doc/`
+  (Pläne unter `doc/plans/`), offene Punkte in `doc/nav-backlog.md`, dauerhafte Fallen/Konventionen im
+  passenden Referenzdokument oder hier in CLAUDE.md — versioniert, in jedem Worktree und jeder Session
+  gültig und ohne jede Session voll zu laden. Das Memory hält nur Persönliches/Arbeitsvorlieben des
+  Nutzers, die nicht ins Repo gehören.
 
 ## Konventionen
 
+- **Explizite Regel schlägt Nachbarcode:** Regelt diese Datei einen Punkt ausdrücklich (z.B. Records
+  ohne Primär-Konstruktor, Raw-Strings, Umlaute, UTF-8 mit BOM), gilt die Regel — auch wenn der
+  umgebende Code sie verletzt; nicht an regelwidrigen Nachbarn ausrichten.
 - **Versionierung:** Die Version wird **git-abgeleitet** (`git describe`) — es gibt kein
   `Version.props` mehr. Kern (3-teiliges SemVer, Pflicht für vsce + VS-VSIX-Manifest +
   AssemblyVersion): `Major.Minor.(Patch des letzten vX.Y.Z-Tags + Commits seit Tag)`. Major/Minor

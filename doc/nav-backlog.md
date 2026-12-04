@@ -15,7 +15,8 @@
 - **Syntax Tree Visualizer** (VS-Toolfenster für Parser-Entwickler, Konzept/Handoff, nicht umgesetzt) —
   [nav-syntax-tree-visualizer.md](nav-syntax-tree-visualizer.md)
 - **VS-Extension auf LSP umstellen** (`nav.lsp` als Gehirn der VS-Extension, Sondierung abgeschlossen) —
-  [nav-vs-lsp-migration.md](nav-vs-lsp-migration.md)
+  [nav-vs-lsp-migration.md](nav-vs-lsp-migration.md). Der fortgeschriebene Stand (Solution-Root als Kern,
+  Umsetzungsplan §9, Fallen §10) liegt bisher nur auf Branch `feature/nav-lsp` (`80d94dec`), nicht auf `master`.
 - **MCP-Ausbau aus Agentensicht** (priorisierte Lücken des MCP-Servers) —
   [nav-mcp-agent-gap-analysis.md](nav-mcp-agent-gap-analysis.md)
 - **CodeAnalysis-Navigation: Test-Lücken & Konsistenz** (Review-Backlog der Roslyn-Brücke) —
@@ -103,9 +104,35 @@ Herkunft: `doc/nav-pragmas-versioning-status.md`.
   untersucht. Stört jede Verifikation („ist das rot echt?"). Herkunft: `doc/archive/nav-cancel-keyword-status.md`
   (Verifikation S2–S6).
 
+- [ ] **`DiagnosticTests.FixTests` baut ohne Dateipfad** — der (auskommentierte) Regenerator in
+  `Nav.Language.Tests/Diagnostics/DiagnosticTests.cs:107` ruft `BuildCodeGenerationUnit(source)` ohne
+  `testcase.FilePath` (der echte Test übergibt ihn, Z. 96) und erzeugt deshalb für `taskref`-/Include-Fixtures
+  falsche `Nav0003`-Erwartungen. Offen: Pfad mitgeben, damit der Helfer für alle Fixtures taugt.
+
 ## 6. Manuelle Verifikation offen
 
 Herkunft: `doc/archive/nav-skiped-tokens-as-trivia.md` (Verifikation, Punkte 4/5).
 
 - [ ] **VS-Extension:** `init [];` öffnen — Klammern weiterhin rot, Fehler-Tooltip korrekt?
 - [ ] **LSP-Smoke:** Diagnose (Squiggle) für `init [];` unverändert, keine Semantic-Token-Farbe für die Klammern?
+
+## 7. Code-Hygiene / Kandidaten
+
+- [ ] **Copy-Paste-Verdacht im MEF-Export eines Lightbulb-Providers** —
+  `Nav.Language.ExtensionShared/CodeFixes/RemoveUnusedTaskDeclarationSuggestedActionProvider.cs:20` exportiert mit
+  `[ExportCodeFixSuggestedActionProvider(nameof(RemoveUnusedNodesSuggestedActionProvider))]`, also unter dem
+  Namen des RemoveUnusedNodes-Providers. Der Name ist MEF-Metadatum (u.a. für `Common/ExtensionOrderer.cs`);
+  Auswirkung der Dublette ungeprüft. Offen: auf `nameof(RemoveUnusedTaskDeclarationSuggestedActionProvider)`
+  korrigieren und die Lightbulb-Reihenfolge prüfen. Herkunft: Nebenbefund der XML-Doku-Kampagne
+  (`doc/archive/nav-extension-xmldoc-status.md`).
+- [ ] **SemanticModel: zwei bekannte, undokumentierte Schwächen** — (a) `FinalConstruct` läuft für
+  Task-Definitionen zweimal (`Nav.Language/SemanticModel/CodeGenerationUnitBuilder.cs:80` gegen das
+  Analyse-Zwischenmodell, Z. 102 gegen das finale Modell); das ist nirgends begründet. (b) Bei doppelten
+  Task-Definitionen verworfene Definitionen hinterlassen ihre verdrahteten `References` an geteilten
+  `TaskDeclarationSymbol`s. Offen: (a) dokumentieren oder zusammenlegen, (b) prüfen, ob die Fremd-Referenzen
+  bei Find-References/Analyzern sichtbar werden. Herkunft: SemanticModel-Review (Juli 2026, nicht im Repo
+  dokumentiert).
+- [ ] **Feinschliff `doc/Formatter-DeepDive.md`** — bewusst offen gelassene Kleinigkeiten aus dem Review:
+  Continuation wird nie an einem Beispiel erklärt; der Spalten-Nullpunkt („ab Inhaltsbeginn") ist nicht
+  explizit; gekürzte Code-Snippets (§3.6/§5.4/§8.2) sind nicht als gekürzt markiert; §8.5 zitiert
+  `GapRules.cs:31` (Listen-Eintrag) statt der Regel-Klasse.
