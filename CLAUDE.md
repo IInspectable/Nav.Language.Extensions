@@ -148,8 +148,9 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
 
 - **Große Aufgaben nach Möglichkeit in mehrere überschaubare Steps zerlegen** und sie nacheinander
   abarbeiten — statt einen großen Wurf auf einmal.
-- **Nach jedem Step:** erst ein **Code-Review + Check** (Build/Tests), dann eine fertige
-  **Commit-Message** liefern — als Text/Kommentar, nicht als Aktion.
+- **Nach jedem Step:** erst ein **Code-Review + Check** (Build/Tests), dann unaufgefordert ein
+  Commit-Vorschlag nach [Commit-Messages](#commit-messages) — als Text, nicht als Aktion. Das gilt
+  nach **jedem** abgeschlossenen Step und jeder abgeschlossenen Änderung, nicht nur in Plänen.
 - **Niemals selbst einchecken/committen.** Den eigentlichen Commit macht ausschließlich der Nutzer
   (nach Review + Check). Die gelieferte Commit-Message ist genau dafür da.
   **Ausnahme:** Ein vom Nutzer gestartetes `/plan-autorun` ist die Commit-Anordnung für die Dauer des
@@ -164,6 +165,51 @@ neue Funktion mit `.FUNCTIONALITY <token>` genügt (Tab-Completion/Menü ziehen 
   gültig und ohne jede Session voll zu laden. Das Memory hält nur Persönliches/Arbeitsvorlieben des
   Nutzers, die nicht ins Repo gehören.
 
+### Commit-Messages
+
+Form, Inhalt und Abgrenzung des Commit-Texts stehen vollständig hier. Skills, die einen
+Commit-Vorschlag erzeugen (`checkin-comment`, die Plan-Skills), verweisen auf diesen Abschnitt und
+ergänzen höchstens, welcher Diff gemeint ist — ein unaufgefordert angebotener und ein per Skill
+erzeugter Vorschlag sind derselbe Text.
+
+**Form.** Deutsch, Conventional-Commit-Stil: `typ(Scope): Beschreibung`, z.B.
+`fix(BuildTasks): Nav-Target ohne .nav-Dateien inkrementell überspringen`,
+`docs(skills): plan-close zum Abschließen und Archivieren von Plänen` oder
+`docs: Projektwissen aus dem Auto-Memory ins Repo überführen`. Scope ist das Projekt bzw. der
+Bereich (`BuildTasks`, `Lsp`, `Mcp`, `Cli`, `Extension`, `CodeGen`, `skills`, `plans` …); bei
+Querschnittsänderungen entfällt er. Die Betreffzeile bleibt unter 72 Zeichen und endet ohne Punkt;
+ein Body folgt nach einer Leerzeile, auf 72 Zeichen umgebrochen.
+
+**Inhalt und Umfang.** Die Betreffzeile trägt die Änderung. Ein Body kommt nur dazu, wenn der Diff
+das *Warum* nicht zeigt — dann höchstens drei bis sechs Zeilen. Das gilt für den Abschluss-Commit
+eines ganzen Vorhabens genauso wie für einen Zwischenstand: Der Diff wird größer, der Text nicht.
+
+- **Rein gehört:** der Auslöser; eine verworfene Alternative samt Grund; eine Konvention, die der
+  Commit setzt oder befolgt.
+- **Raus bleibt:** was der Diff selbst zeigt (Anzahlen, Umbenennungen, Dateilisten), das Vorgehen
+  („zuerst …, dann fiel auf …") und jede Nacherzählung des geänderten Inhalts. Verweise auf Plan,
+  Paket oder Step sind nicht nötig.
+
+**Abgrenzung durch Marker.** Ein vorgeschlagener Commit-Text steht immer zwischen zwei Markerzeilen,
+damit Anfang und Ende unmissverständlich sind:
+
+```
+---BEGIN COMMIT MESSAGE---
+typ(Scope): Betreffzeile
+
+Fließtext des Body.
+---END COMMIT MESSAGE---
+```
+
+- Die Marker stehen **allein auf ihrer Zeile**, exakt in dieser Schreibweise, und werden nie
+  eingerückt oder umformuliert.
+- **Zwischen den Markern steht ausschließlich die Commit-Message** — keine einleitenden Sätze, keine
+  Meta-Kommentare wie „optional", keine Alternativvorschläge in Klammern.
+- Der Vorschlag ist der **letzte Block der Antwort**. Offene Punkte, Rückfragen und die
+  `Weiter:`-Zeile kommen davor, nie dahinter.
+- Ein Marker-Paar je Commit. Stehen mehrere Commits an, gehört jeder in einen eigenen Block mit
+  einer erklärenden Zeile davor.
+
 ### Arbeitsdokumente (Pläne)
 
 Ein Vorhaben mit mehreren Paketen durchläuft `/plan-create` → (automatisch) `/plan-review` →
@@ -174,8 +220,8 @@ Backlog und archiviert). Ablage: `doc/plans/<Thema>-Plan.md` mit Journal
 `doc/plans/<Thema>-Journal.md`, fertig per `git mv` nach `doc/plans/archive/`; in `doc/nav-backlog.md`
 steht ein laufender Plan nur mit einer Zeile + Verweis. Sind vorab größere Weichen offen, ist `grill-me`
 die Vorstufe. Jeder Schritt endet mit einer Zeile **`Weiter:`** — der nächste Aufruf, fertig zum
-Einfügen, ggf. mit `/clear` — vor dem Commit-Vorschlag (ein Codeblock mit der fertigen
-Commit-Message, letzter Block). Details stehen in den Skills.
+Einfügen, ggf. mit `/clear` — vor dem Commit-Vorschlag nach [Commit-Messages](#commit-messages)
+(letzter Block). Details stehen in den Skills.
 
 ## Konventionen
 

@@ -180,7 +180,7 @@ Knapp, deutsch, in dieser Reihenfolge:
 5. **Vorschläge** aus Schritt 6, falls welche.
 6. **Weiter:** haben Restposten das Backlog bekommen, der Abschnitt; steht ein Folgevorhaben an,
    `/plan-create <Thema>`; sonst „Vorhaben abgeschlossen, nichts offen“.
-7. **Commit-Vorschlag** als letzter Block, in der Form aus `plan-step` (Abschnitt 6), Betreff z.B.
+7. **Commit-Vorschlag** als letzter Block, nach `CLAUDE.md` → Commit-Messages, Betreff z.B.
    `docs(plans): <Vorhaben> abgeschlossen und archiviert`. Nie selbst committen — die Freigabe eines
    `plan-autorun`-Laufs ist mit dessen Abschlussbericht erloschen.
 

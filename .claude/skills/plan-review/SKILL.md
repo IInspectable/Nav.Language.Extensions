@@ -282,7 +282,7 @@ Am Ende genau eins:
 6. **Weiter:** sind Punkte offen, `/plan-review <Plan> <Antworten>` mit Kennungen, in dieser Sitzung.
    Sonst nach dem Commit `/plan-step <Plan> 1` in einer frischen Sitzung (`/clear`), oder
    `/plan-autorun <Plan>` in einem Worktree-Branch (`nav newbranch <name>`, nie auf `master`).
-7. **Commit-Vorschlag** als letzter Block in der Form aus `plan-step` (Abschnitt 6), falls der Plan
+7. **Commit-Vorschlag** als letzter Block nach `CLAUDE.md` → Commit-Messages, falls der Plan
    geändert wurde, auch wenn noch Punkte offen sind. Nicht selbst committen.
 
 ### Bericht im Modus nur Prüfung
