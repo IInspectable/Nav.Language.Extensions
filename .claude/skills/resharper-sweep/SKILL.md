@@ -1,4 +1,4 @@
-﻿---
+---
 name: resharper-sweep
 description: Verwenden, um ReSharper-Inspektionen (v.a. redundante Nullable-Guards ?./??/! und die Danger-Familie) im Nav-Repo systematisch abzuarbeiten — Trigger 'ReSharper aufräumen', 'jb inspectcode', 'redundante Guards', 'nullable-Warnungen wegräumen'. Führt den jb-inspectcode-Lauf, die ehrliche Auflösungs-Reihenfolge (annotieren vor suppress) und die Keep/Remove/Fix-Taxonomie.
 ---
