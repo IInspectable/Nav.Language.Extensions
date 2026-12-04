@@ -1,7 +1,7 @@
 ﻿# NRE-/Exception-Robustheit auf kaputtem Source — Ergebnis-Report
 
 Ergebnis des systematischen Robustheits-Laufs nach dem Playbook
-[nav-nre-analysis-prompt.md](nav-nre-analysis-prompt.md): grammatik-bewusste Mutationen über den
+[nav-nre-analysis-prompt.md](../nav-nre-analysis-prompt.md): grammatik-bewusste Mutationen über den
 realen `.nav`-Korpus, Treiber-Kette exakt wie die Hosts (VS-Extension, LSP), Crash-Signaturen
 dedupliziert, Repros per Delta-Debugging minimiert.
 
